@@ -1,68 +1,266 @@
-# NOTE: DO NOT FORK THIS REPOSITORY. CLONE AND SETUP A STANDALONE REPOSITORY.
+# Adbrew Test Solution
 
-# Adbrew Test!
+This repository contains a completed Docker-based full-stack TODO application built with:
 
-Hello! This test is designed to specifically test your Python, React and web development skills. The task is unconventional and has a slightly contrived setup on purpose and requires you to learn basic concepts of Docker on the fly. 
+- React for the frontend
+- Django REST Framework for the backend
+- MongoDB for persistence
+- Docker Compose for local orchestration
 
+The app includes a production-style implementation of the original assignment requirements, with stronger validation, pagination, structured API responses, loading and error handling, and a cleaner separation of frontend and backend responsibilities.
 
-# Structure
+## What Was Implemented
 
-This repository includes code for a Docker setup with 3 containers:
-* App: This is the React dev server and runs on http://localhost:3000. The code for this resides in src/app directory.
-* API: This is the backend container that run a Django instance on http://localhost:8000. 
-* Mongo: This is a DB instance running on port 27017. Django views already have code written to connect to this instance of Mongo.
+### Core Assignment Requirements
 
-We highly recommend you go through the setup in `Dockerfile` and `docker-compose.yml`. If you are able to understand and explain the setup, that will be a huge differentiator.
+- A React UI at `http://localhost:3000`
+- A Django API at `http://localhost:8000`
+- TODO creation via `POST /todos` and `POST /todos/`
+- TODO listing via `GET /todos` and `GET /todos/`
+- MongoDB-backed persistence
+- Automatic list refresh after a successful create
+- React hooks only
+- Docker-based setup using the provided project structure
 
-# Setup
-1. Clone this repository (DO NOT FORK)
+### Backend Concepts Added
+
+- Input validation for request payloads
+- Validation for empty descriptions
+- Validation for non-string descriptions
+- Validation for unexpected request fields
+- Validation for maximum description length
+- Pagination with `page` and `page_size`
+- Validation for pagination query parameters
+- Structured success and error response shapes
+- Consistent HTTP status codes
+- Separation of view logic from todo business logic
+- Mongo indexing for sorted reads
+- Legacy-safe timestamp serialization for older documents
+
+### Frontend Concepts Added
+
+- React hooks-based state management
+- Initial loading state
+- Refreshing state during pagination and reloads
+- Submission loading state
+- Client-side input validation
+- Separate list and form error handling
+- Pagination controls
+- Character count feedback
+- Refresh after successful form submission
+
+## API Shape
+
+### Successful List Response
+
+```json
+{
+  "data": {
+    "todos": [
+      {
+        "id": "example-id",
+        "description": "Learn Docker",
+        "created_at": "2026-06-30T21:01:54.635000Z"
+      }
+    ]
+  },
+  "meta": {
+    "page": 1,
+    "page_size": 5,
+    "total_items": 1,
+    "total_pages": 1,
+    "has_next": false,
+    "has_previous": false
+  },
+  "error": null
+}
 ```
-git clone https://github.com/adbrew/test.git
+
+### Successful Create Response
+
+```json
+{
+  "data": {
+    "todo": {
+      "id": "example-id",
+      "description": "Learn Docker",
+      "created_at": "2026-06-30T21:01:54.635000Z"
+    }
+  },
+  "meta": null,
+  "error": null
+}
 ```
-2. Change into the cloned directory and set the environment variable for the code path. Replace `path_to_repository` appropriately.
+
+### Validation Error Response
+
+```json
+{
+  "data": null,
+  "meta": null,
+  "error": {
+    "code": "validation_error",
+    "message": "description is required.",
+    "details": {
+      "field": "description"
+    }
+  }
+}
 ```
-export ADBREW_CODEBASE_PATH="{path_to_repository}/test/src"
+
+## Project Structure
+
+```text
+.
+├── docker-compose.yml
+├── Dockerfile
+├── src
+│   ├── app
+│   │   └── src
+│   │       ├── App.js
+│   │       ├── App.css
+│   │       └── App.test.js
+│   ├── rest
+│   │   └── rest
+│   │       ├── settings.py
+│   │       ├── urls.py
+│   │       ├── views.py
+│   │       └── todos.py
+│   └── requirements.txt
+└── README.md
 ```
-3. Build container (you only need to build containers for the first time or if you change image definition, i.e., `Dockerfile`). This step will take a good amount of time.
+
+## Where The Main Logic Lives
+
+- Frontend UI and state flow: `src/app/src/App.js`
+- Frontend styling: `src/app/src/App.css`
+- Frontend tests: `src/app/src/App.test.js`
+- Backend request handling: `src/rest/rest/views.py`
+- Backend validation, serialization, pagination, and Mongo logic: `src/rest/rest/todos.py`
+- Backend settings: `src/rest/rest/settings.py`
+- Route definitions: `src/rest/rest/urls.py`
+
+## How To Run
+
+### 1. Set the repository path
+
+From the repository root:
+
+```bash
+export ADBREW_CODEBASE_PATH="/absolute/path/to/adb_test/src"
 ```
+
+Example:
+
+```bash
+export ADBREW_CODEBASE_PATH="/Users/yagnesh/Desktop/adb_test/src"
+```
+
+### 2. Build the containers
+
+```bash
 docker-compose build
 ```
-4. Once the build is completed, start the containers:
-```
+
+### 3. Start the app
+
+```bash
 docker-compose up -d
 ```
-5. Once complete, `docker ps` should output something like this:
+
+### 4. Verify containers are running
+
+```bash
+docker ps
 ```
-CONTAINER ID   IMAGE               COMMAND                  CREATED         STATUS         PORTS                      NAMES
-e445be7efa61   adbrew_test_api     "bash -c 'cd /src/re…"   3 minutes ago   Up 2 seconds   0.0.0.0:8000->8000/tcp     api
-0fd203f12d8a   adbrew_test_app     "bash -c 'cd /src/ap…"   4 minutes ago   Up 3 minutes   0.0.0.0:3000->3000/tcp     app
-884cb9296791   adbrew_test_mongo   "/usr/bin/mongod --b…"   4 minutes ago   Up 3 minutes   0.0.0.0:27017->27017/tcp   mongo
+
+You should see these containers:
+
+- `app`
+- `api`
+- `mongo`
+
+### 5. Open the app
+
+- Frontend: [http://localhost:3000](http://localhost:3000)
+- API: [http://localhost:8000/todos](http://localhost:8000/todos)
+
+## Useful Commands
+
+### Stop everything
+
+```bash
+docker-compose down
 ```
-6. Check that you are able to access http://localhost:3000 and http://localhost:8000/todos
-7. If the containers in #5 or #6 are not up, we would like you to use your debugging skills to figure out the issue. Only reach out to us if you've exhausted all possible options. The `app` container may take a good amount of time to start since it will download all package dependencies.
 
-# Tips
-1. Once containers are up and running, you can view container logs by executing `docker logs -f --tail=100 {container_name}` Replace `container_name` with `app` or `api`(output of `docker ps`)
-2. You can enter the container and inspect it by executing `docker exec -it {container_name} bash` Replace `{container_name}` with `app` or `api` (output of `docker ps`)
-3. Shut all containers using `docker-compose down`
-4. Restart a container using `docker restart {container_name}`
+### Restart just the frontend
 
+```bash
+docker restart app
+```
 
-# Task
+### Restart just the backend
 
-When you run `localhost:3000`, you would see 2 things:
-1. A form with a TODO description textbox and a submit button. On this form submission, the app should interact with the Django backend (`POST http://localhost:8000/todos`) and create a TODO in MongoDB.
-2. A list with hardcoded TODOs. This should be changed to reflect TODOs in the backend (`GET http://localhost:8000/todos`). 
-3. When the form is submitted, the TODO list should refresh again and fetch latest list of TODOs from MongoDB.
+```bash
+docker restart api
+```
 
-# Instructions [IMPORTANT] 
-1. All React code should be implemented using [React hooks](https://reactjs.org/docs/hooks-intro.html) and should not use traditional stateful React components and component lifecycle method.
-2. Do not use Django's model, serializers or SQLite DB. Persist and retrieve all data from the mongo instance. A `db` instance is already present in `views.py`.
-3. Do not bypass the Docker setup. Submissions that do not have proper docker setup will be rejected.
-4. We are looking for developers who have strong fundamentals and can ramp up fast. We expect you to learn and grasp basic React Hooks/Mongo/Docker concepts on the fly.
-5. Do not fork this repository or submit your solution as a PR since this is a public repo and there are other candidates taking the same test. Send us a link to your repo privately.
-6. If you are able to complete the test, we will have a live walkthrough of your code and ask questions to check your understanding.
-7. The code for the actual solution is pretty easy. The code quality in your solution should be production-ready - error handling, abstractions, well-maintainable and modular code. If you're not aware, we recommend reading a bit about software design principles and applying them (both JS and Python). Here are some reading resources to get you started:
-   * https://kinsta.com/blog/python-object-oriented-programming/
-   * https://realpython.com/solid-principles-python/
-   * https://www.toptal.com/python/python-design-patterns
+### View frontend logs
+
+```bash
+docker logs -f --tail=100 app
+```
+
+### View backend logs
+
+```bash
+docker logs -f --tail=100 api
+```
+
+### Enter a container shell
+
+```bash
+docker exec -it app bash
+docker exec -it api bash
+```
+
+## Validation Rules
+
+### Create TODO
+
+- Request body must be a JSON object
+- Only `description` is accepted
+- `description` must be a string
+- `description` cannot be empty
+- `description` is normalized before storage
+- `description` must be 200 characters or fewer
+
+### Pagination
+
+- `page` defaults to `1`
+- `page_size` defaults to `5`
+- `page_size` maximum is `25`
+- invalid pagination values return a `400` validation error
+
+## Notes On Implementation Choices
+
+- MongoDB is used directly through `pymongo`
+- Django models and serializers are not used for TODO persistence
+- The app supports both `/todos` and `/todos/` for README compatibility
+- The Django default database is disabled for active app behavior
+- The frontend fetches paginated data and renders the newest TODOs first
+
+## Verification Completed
+
+The final solution was verified with:
+
+- `docker-compose build`
+- `docker-compose up -d`
+- live frontend testing on `http://localhost:3000`
+- live API testing on `http://localhost:8000/todos`
+- successful `GET /todos`
+- successful `POST /todos`
+- successful `GET /todos/`
+- successful `POST /todos/`
+- frontend test execution with `yarn test`
+- Django system check with `python manage.py check`

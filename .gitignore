@@ -1,0 +1,6 @@
+src/db/
+src/rest/mydatabase
+src/rest/rest/__pycache__/
+src/app/node_modules/
+src/app/build/
+src/app/.eslintcache

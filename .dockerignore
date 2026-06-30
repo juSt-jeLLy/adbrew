@@ -1,0 +1,10 @@
+.git
+.venv
+.local-mongo-data
+.local-mongo-log
+mydatabase
+src/app/node_modules
+src/app/build
+src/app/.eslintcache
+__pycache__
+*.pyc
